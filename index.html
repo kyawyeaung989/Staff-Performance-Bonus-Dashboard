@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AD Daffodil | Office Staff Live Performance</title>
+  <title>AD Daffodil | Office Staff Live Scoreboard</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -17,7 +17,7 @@
     .header {
       color: #ffffff;
       padding: 20px 18px 14px;
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -30,7 +30,6 @@
       margin: 0;
       font-size: 1.3rem;
       color: #fbbf24;
-      letter-spacing: 0.3px;
     }
 
     .header p {
@@ -73,12 +72,11 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 8px auto 40px;
       padding: 0 16px;
     }
 
-    /* Leader Banner */
     .leader-banner {
       background: #ffffff;
       border: 1px solid #fde68a;
@@ -95,10 +93,26 @@
       font-size: 0.92rem;
     }
 
-    /* Race Cards */
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .rule-item {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+
+    .rule-item strong { display: block; color: #0f233c; }
+
     .race-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -109,16 +123,10 @@
       border-radius: 14px;
       padding: 18px;
       box-shadow: 0 6px 18px rgba(15, 35, 60, 0.08);
-      position: relative;
     }
 
-    .staff-card.leading {
-      border: 2px solid #f59e0b;
-    }
-
-    .staff-card.danger-zone {
-      border: 2px solid #ef4444;
-    }
+    .staff-card.leading { border: 2px solid #f59e0b; }
+    .staff-card.danger-zone { border: 2px solid #ef4444; }
 
     .top-badges {
       display: flex;
@@ -137,7 +145,7 @@
     }
 
     .rank-1 { background: #fef3c7; color: #92400e; }
-    .rank-2 { background: #e2e8f0; color: #334155; }
+    .rank-other { background: #e2e8f0; color: #334155; }
 
     .level-badge {
       font-size: 0.76rem;
@@ -161,10 +169,7 @@
       color: #0f233c;
     }
 
-    .points-big {
-      text-align: right;
-    }
-
+    .points-big { text-align: right; }
     .points-big strong {
       display: block;
       font-size: 1.65rem;
@@ -179,7 +184,7 @@
       margin-top: 4px;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
     }
 
@@ -240,7 +245,6 @@
       color: #991b1b;
     }
 
-    /* Admin Quick Bar */
     .quick-attend-bar {
       display: flex;
       justify-content: space-between;
@@ -264,7 +268,6 @@
       cursor: pointer;
     }
 
-    /* Cards & Forms */
     .card {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -370,32 +373,31 @@
       cursor: pointer;
     }
 
-    .rules-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 8px;
-      margin-bottom: 18px;
+    .btn-add-staff {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .rule-item {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.8rem;
+    .staff-edit-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
     }
-
-    .rule-item strong { display: block; color: #0f233c; }
 
     .admin-section { display: none; }
     body.admin-unlocked .admin-section { display: block; }
 
-    /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -405,8 +407,10 @@
     .modal-box {
       background: #ffffff;
       border-radius: 12px;
-      max-width: 460px;
+      max-width: 540px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 20px;
     }
     .modal-footer {
@@ -417,7 +421,7 @@
     }
 
     @media (max-width: 780px) {
-      .race-grid, .form-row { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -440,21 +444,15 @@
   <div class="container">
     <div class="leader-banner" id="leaderBanner">Loading live scores...</div>
 
-    <!-- Point Rules Guide -->
-    <div class="rules-strip">
-      <div class="rule-item"><strong>&#128230; Parcel / Customer</strong><span>+2 pts (+600 Ks) per customer</span></div>
-      <div class="rule-item"><strong>&#11088; Customer Review</strong><span>+10 pts (+3,000 Ks) verified</span></div>
-      <div class="rule-item"><strong>&#128293; 7-Day Clean Streak</strong><span>+10 pts (+3,000 Ks) zero error</span></div>
-      <div class="rule-item"><strong>&#128197; Full Month Attendance</strong><span>+20 pts (+6,000 Ks) no absent</span></div>
-      <div class="rule-item"><strong style="color:#dc2626;">&#9888; Mistake / Error</strong><span>-15 pts (-4,500 Ks) &amp; salary deduct if minus</span></div>
-    </div>
+    <!-- Live Point Rules Strip -->
+    <div class="rules-strip" id="rulesStrip"></div>
 
     <!-- Staff Cards -->
     <div class="race-grid" id="raceGrid"></div>
 
-    <!-- Admin Entry Form (Hidden from Staff) -->
+    <!-- Admin Entry Form -->
     <div class="card admin-section">
-      <h2>Admin Quick Entry (Record Parcel, Review, Streak or Mistake)</h2>
+      <h2>Admin Quick Entry (Record Parcel, Review, Streak, Attendance or Mistake)</h2>
       <form onsubmit="addEntry(event)">
         <div class="form-row">
           <div class="form-group">
@@ -469,13 +467,7 @@
 
         <div class="form-group">
           <label for="actionType">Activity / Result</label>
-          <select id="actionType" onchange="toggleLossField()">
-            <option value="parcel">Customer Parcel Accepted / Handled (+2 pts)</option>
-            <option value="review">Customer Review Received (+10 pts)</option>
-            <option value="streak">7-Day Zero-Mistake Clean Streak (+10 pts)</option>
-            <option value="attendance_month">Full-Month Zero-Absent Bonus (+20 pts)</option>
-            <option value="mistake">Mistake: Wrong Item / Missed / Error (-15 pts &amp; Reset Streak)</option>
-          </select>
+          <select id="actionType" onchange="toggleLossField()"></select>
         </div>
 
         <div class="form-row">
@@ -502,9 +494,9 @@
       </form>
     </div>
 
-    <!-- History & Date Filter (Staff Can Click Date to View) -->
+    <!-- History & Date Filter -->
     <div class="card">
-      <h2>Daily Activity &amp; Mistake Log (Click Date to Filter)</h2>
+      <h2>Daily Activity &amp; Mistake Log</h2>
       <div class="filter-bar">
         <input type="date" id="filterDate" onchange="renderAll()" />
         <button type="button" class="btn-del" style="padding:7px 10px;" onclick="clearDateFilter()">All Dates</button>
@@ -540,35 +532,63 @@
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
-      <h3 style="margin-top:0; color:#0f233c;">Dashboard &amp; PIN Settings</h3>
-      <div class="form-group">
-        <label for="setStaff1">Staff 1 Name</label>
-        <input type="text" id="setStaff1" />
+      <h3 style="margin-top:0; color:#0f233c;">Custom Point Rules, Rates &amp; Staff</h3>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="font-size:0.82rem; font-weight:700; color:#0f233c;">Staff Members (Add or Rename)</label>
+        <button type="button" class="btn-add-staff" onclick="addStaffField()">+ Add Staff</button>
       </div>
-      <div class="form-group">
-        <label for="setStaff2">Staff 2 Name</label>
-        <input type="text" id="setStaff2" />
-      </div>
+      <div id="staffInputsList" style="margin-bottom:12px;"></div>
+
       <div class="form-row">
         <div class="form-group">
-          <label for="setPointValue">1 Point Value (MMK)</label>
-          <input type="number" id="setPointValue" min="50" step="50" />
+          <label for="setPointValue">1 Point = (MMK)</label>
+          <input type="number" id="setPointValue" min="1" step="50" />
         </div>
         <div class="form-group">
-          <label for="setChampionBonus">Monthly Champion Bonus (MMK)</label>
-          <input type="number" id="setChampionBonus" min="0" step="1000" />
+          <label for="setChampionBonus">Champion Extra Bonus (MMK)</label>
+          <input type="number" id="setChampionBonus" min="0" step="500" />
         </div>
       </div>
+
       <div class="form-row">
         <div class="form-group">
-          <label for="setTargetPoints">Monthly Target Points</label>
-          <input type="number" id="setTargetPoints" min="20" step="10" />
+          <label for="setPtsParcel">Parcel / Customer (Pts)</label>
+          <input type="number" id="setPtsParcel" step="1" />
         </div>
         <div class="form-group">
-          <label for="setAdminPin">Admin PIN</label>
-          <input type="text" id="setAdminPin" maxlength="10" />
+          <label for="setPtsReview">Customer Review (Pts)</label>
+          <input type="number" id="setPtsReview" step="1" />
         </div>
       </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="setPtsStreak">7-Day Clean Streak (Pts)</label>
+          <input type="number" id="setPtsStreak" step="1" />
+        </div>
+        <div class="form-group">
+          <label for="setPtsAttend">Full-Month Attendance (Pts)</label>
+          <input type="number" id="setPtsAttend" step="1" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="setPtsMistake">Mistake Penalty (e.g. -15)</label>
+          <input type="number" id="setPtsMistake" max="0" step="1" />
+        </div>
+        <div class="form-group">
+          <label for="setTargetPoints">Target Points (Progress Bar)</label>
+          <input type="number" id="setTargetPoints" min="10" step="10" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="setAdminPin">Admin PIN</label>
+        <input type="text" id="setAdminPin" maxlength="12" />
+      </div>
+
       <div class="modal-footer">
         <button type="button" class="btn-del" style="padding:8px 14px;" onclick="closeSettings()">Cancel</button>
         <button type="button" class="btn-submit" style="width:auto; padding:8px 16px;" onclick="saveSettings()">Save &amp; Sync</button>
@@ -579,20 +599,78 @@
   <script>
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
     var SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
-    var LOCAL_KEY = "ad_daffodil_office_staff_v3";
+    var LOCAL_KEY = "ad_daffodil_office_staff_v4";
     var isAdmin = false;
 
+    var defaultSettings = {
+      staffList: [
+        { id: "s1", name: "Staff 1" },
+        { id: "s2", name: "Staff 2" }
+      ],
+      pointValue: 300,
+      championBonus: 0,
+      targetPoints: 120,
+      adminPin: "1234",
+      ptsParcel: 2,
+      ptsReview: 10,
+      ptsStreak: 10,
+      ptsAttend: 20,
+      ptsMistake: -15
+    };
+
     var state = {
-      settings: {
-        staff1: "Staff 1",
-        staff2: "Staff 2",
-        pointValue: 300,
-        championBonus: 15000,
-        targetPoints: 120,
-        adminPin: "1234"
-      },
+      settings: JSON.parse(JSON.stringify(defaultSettings)),
       logs: []
     };
+
+    function normalizeState(rawObj) {
+      var st = (rawObj && rawObj.settings) ? rawObj.settings : {};
+      var list = st.staffList;
+      if (!Array.isArray(list) || list.length === 0) {
+        list = [
+          { id: "s1", name: st.staff1 || "Staff 1" },
+          { id: "s2", name: st.staff2 || "Staff 2" }
+        ];
+      }
+      var mergedSettings = {
+        staffList: list,
+        pointValue: (st.pointValue !== undefined) ? Number(st.pointValue) : 300,
+        championBonus: (st.championBonus !== undefined) ? Number(st.championBonus) : 0,
+        targetPoints: (st.targetPoints !== undefined) ? Number(st.targetPoints) : 120,
+        adminPin: st.adminPin ? String(st.adminPin) : "1234",
+        ptsParcel: (st.ptsParcel !== undefined) ? Number(st.ptsParcel) : 2,
+        ptsReview: (st.ptsReview !== undefined) ? Number(st.ptsReview) : 10,
+        ptsStreak: (st.ptsStreak !== undefined) ? Number(st.ptsStreak) : 10,
+        ptsAttend: (st.ptsAttend !== undefined) ? Number(st.ptsAttend) : 20,
+        ptsMistake: (st.ptsMistake !== undefined) ? Number(st.ptsMistake) : -15
+      };
+
+      var logs = (rawObj && Array.isArray(rawObj.logs)) ? rawObj.logs.map(function (l) {
+        var sid = l.staffId;
+        if (sid === "staff1") sid = "s1";
+        if (sid === "staff2") sid = "s2";
+        return {
+          id: l.id || String(Math.random()),
+          staffId: sid,
+          date: l.date || getTodayStr(),
+          type: l.type || "parcel",
+          customer: l.customer || "-",
+          note: l.note || "-",
+          points: Number(l.points) || 0,
+          loss: Number(l.loss) || 0
+        };
+      }) : [];
+
+      return { settings: mergedSettings, logs: logs };
+    }
+
+    function getStaffName(staffId) {
+      var list = state.settings.staffList || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === staffId) return list[i].name;
+      }
+      return staffId;
+    }
 
     function setSyncText(msg) {
       document.getElementById("syncStatus").innerHTML = msg;
@@ -602,8 +680,7 @@
       try {
         var raw = localStorage.getItem(LOCAL_KEY);
         if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && parsed.settings) state = parsed;
+          state = normalizeState(JSON.parse(raw));
         }
       } catch (e) {}
     }
@@ -625,9 +702,8 @@
       fetch(SCRIPT_URL + "?action=read&t=" + Date.now())
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (data && data.settings) {
-            state = data;
-            if (!state.logs) state.logs = [];
+          if (data && (data.settings || data.logs)) {
+            state = normalizeState(data);
             saveLocal();
             renderAll();
           }
@@ -650,7 +726,7 @@
           setSyncText("&#9679; Live Synced");
         })
         .catch(function () {
-          setSyncText("&#9888; Sync Retry Needed");
+          setSyncText("&#9888; Sync Error");
         });
     }
 
@@ -664,8 +740,7 @@
       }
       var pin = prompt("Enter Admin PIN:");
       if (pin === null) return;
-      var currentPin = (state.settings && state.settings.adminPin) ? String(state.settings.adminPin) : "1234";
-      if (pin === currentPin) {
+      if (pin === String(state.settings.adminPin || "1234")) {
         isAdmin = true;
         document.body.classList.add("admin-unlocked");
         document.getElementById("adminBtn").innerHTML = "&#128275; Exit Admin";
@@ -688,6 +763,10 @@
       return Number(num || 0).toLocaleString("en-US") + " Ks";
     }
 
+    function fmtPts(p) {
+      return (p >= 0 ? "+" : "") + p + " pts";
+    }
+
     function toggleLossField() {
       var isMistake = document.getElementById("actionType").value === "mistake";
       document.getElementById("lossGroup").style.display = isMistake ? "block" : "none";
@@ -695,11 +774,12 @@
     }
 
     function getPointsForType(type) {
-      if (type === "parcel") return 2;
-      if (type === "review") return 10;
-      if (type === "streak") return 10;
-      if (type === "attendance_month") return 20;
-      if (type === "mistake") return -15;
+      var s = state.settings;
+      if (type === "parcel") return Number(s.ptsParcel);
+      if (type === "review") return Number(s.ptsReview);
+      if (type === "streak") return Number(s.ptsStreak);
+      if (type === "attendance_month") return Number(s.ptsAttend);
+      if (type === "mistake") return Number(s.ptsMistake);
       return 0;
     }
 
@@ -712,6 +792,30 @@
       return type;
     }
 
+    function populateActionSelect() {
+      var sel = document.getElementById("actionType");
+      var prev = sel.value || "parcel";
+      var s = state.settings;
+      sel.innerHTML =
+        '<option value="parcel">Customer Parcel Accepted (' + fmtPts(s.ptsParcel) + ")</option>" +
+        '<option value="review">Customer Review Received (' + fmtPts(s.ptsReview) + ")</option>" +
+        '<option value="streak">7-Day Zero-Mistake Streak (' + fmtPts(s.ptsStreak) + ")</option>" +
+        '<option value="attendance_month">Full-Month Zero-Absent Bonus (' + fmtPts(s.ptsAttend) + ")</option>" +
+        '<option value="mistake">Mistake / Wrong Item / Error (' + fmtPts(s.ptsMistake) + " &amp; Reset Streak)</option>";
+      sel.value = prev;
+    }
+
+    function renderRulesStrip() {
+      var s = state.settings;
+      var pv = Number(s.pointValue) || 300;
+      document.getElementById("rulesStrip").innerHTML =
+        '<div class="rule-item"><strong>&#128230; Parcel / Customer</strong><span>' + fmtPts(s.ptsParcel) + " (" + formatMMK(s.ptsParcel * pv) + ")</span></div>" +
+        '<div class="rule-item"><strong>&#11088; Customer Review</strong><span>' + fmtPts(s.ptsReview) + " (" + formatMMK(s.ptsReview * pv) + ")</span></div>" +
+        '<div class="rule-item"><strong>&#128293; 7-Day Clean Streak</strong><span>' + fmtPts(s.ptsStreak) + " (" + formatMMK(s.ptsStreak * pv) + ")</span></div>" +
+        '<div class="rule-item"><strong>&#128197; Monthly Attendance</strong><span>' + fmtPts(s.ptsAttend) + " (" + formatMMK(s.ptsAttend * pv) + ")</span></div>" +
+        '<div class="rule-item"><strong style="color:#dc2626;">&#9888; Mistake / Error</strong><span>' + fmtPts(s.ptsMistake) + " (" + formatMMK(s.ptsMistake * pv) + ")</span></div>";
+    }
+
     function quickParcel(staffId) {
       if (!isAdmin) return;
       state.logs.unshift({
@@ -721,7 +825,7 @@
         type: "parcel",
         customer: "Walk-in / Call",
         note: "+1 Customer Handled",
-        points: 2,
+        points: getPointsForType("parcel"),
         loss: 0
       });
       pushToCloud();
@@ -817,75 +921,82 @@
     }
 
     function renderAll() {
-      var s1Name = state.settings.staff1;
-      var s2Name = state.settings.staff2;
-      var ptVal = Number(state.settings.pointValue) || 300;
-      var champBonus = Number(state.settings.championBonus) || 0;
-      var target = Number(state.settings.targetPoints) || 120;
+      var s = state.settings;
+      var staffList = s.staffList || [];
+      var ptVal = Number(s.pointValue) || 300;
+      var champBonus = Number(s.championBonus) || 0;
+      var target = Number(s.targetPoints) || 120;
 
       document.getElementById("hdrPtRate").textContent = ptVal;
+      populateActionSelect();
+      renderRulesStrip();
 
+      // Staff dropdowns
       var staffSel = document.getElementById("staffSelect");
-      var prevSel = staffSel.value || "staff1";
-      staffSel.innerHTML =
-        '<option value="staff1">' + s1Name + "</option>" +
-        '<option value="staff2">' + s2Name + "</option>";
-      staffSel.value = prevSel;
-
+      var prevSel = staffSel.value || (staffList[0] ? staffList[0].id : "");
       var filterSel = document.getElementById("filterStaff");
       var prevFilter = filterSel.value || "ALL";
-      filterSel.innerHTML =
-        '<option value="ALL">All Staff</option>' +
-        '<option value="staff1">' + s1Name + "</option>" +
-        '<option value="staff2">' + s2Name + "</option>";
+
+      var sOpts = "";
+      var fOpts = '<option value="ALL">All Staff</option>';
+      for (var k = 0; k < staffList.length; k++) {
+        sOpts += '<option value="' + staffList[k].id + '">' + staffList[k].name + "</option>";
+        fOpts += '<option value="' + staffList[k].id + '">' + staffList[k].name + "</option>";
+      }
+      staffSel.innerHTML = sOpts;
+      if (prevSel) staffSel.value = prevSel;
+      filterSel.innerHTML = fOpts;
       filterSel.value = prevFilter;
 
-      var st1 = computeStats("staff1");
-      var st2 = computeStats("staff2");
-
-      var s1Lead = st1.points > st2.points;
-      var s2Lead = st2.points > st1.points;
-
-      var banner = document.getElementById("leaderBanner");
-      if (st1.points === st2.points) {
-        banner.innerHTML =
-          "<span><strong>Live Race:</strong> Tied at <strong>" + st1.points + " pts</strong>!</span>" +
-          "<span>Monthly Champion Extra Prize: <strong>" + formatMMK(champBonus) + "</strong></span>";
-      } else {
-        var leader = s1Lead ? s1Name : s2Name;
-        var diff = Math.abs(st1.points - st2.points);
-        banner.innerHTML =
-          "<span><strong>Current Leader:</strong> &#127942; <strong>" + leader + "</strong> is ahead by <strong>" + diff + " pts</strong>!</span>" +
-          "<span>Champion Extra Prize: <strong>" + formatMMK(champBonus) + "</strong></span>";
+      // Compute all staff stats & find top points
+      var computed = [];
+      var maxPts = -Infinity;
+      for (var i = 0; i < staffList.length; i++) {
+        var st = computeStats(staffList[i].id);
+        computed.push({ id: staffList[i].id, name: staffList[i].name, st: st });
+        if (st.points > maxPts) maxPts = st.points;
       }
 
-      var list = [
-        { id: "staff1", name: s1Name, st: st1, lead: s1Lead },
-        { id: "staff2", name: s2Name, st: st2, lead: s2Lead }
-      ];
+      var leaders = computed.filter(function (c) { return c.st.points === maxPts && maxPts > 0; });
+      var banner = document.getElementById("leaderBanner");
+      var champText = champBonus > 0 ? " &bull; Champion Extra: <strong>" + formatMMK(champBonus) + "</strong>" : "";
+      if (leaders.length === 0) {
+        banner.innerHTML = "<span><strong>Live Race:</strong> Start logging points to lead the board!</span><span>1 Pt = <strong>" + formatMMK(ptVal) + "</strong></span>";
+      } else if (leaders.length === 1) {
+        banner.innerHTML =
+          "<span><strong>Current Leader:</strong> &#127942; <strong>" + leaders[0].name + "</strong> (" + leaders[0].st.points + " pts)</span>" +
+          "<span>1 Pt = <strong>" + formatMMK(ptVal) + "</strong>" + champText + "</span>";
+      } else {
+        var names = leaders.map(function (l) { return l.name; }).join(" &amp; ");
+        banner.innerHTML =
+          "<span><strong>Tied at #1:</strong> &#127942; <strong>" + names + "</strong> (" + maxPts + " pts)</span>" +
+          "<span>1 Pt = <strong>" + formatMMK(ptVal) + "</strong>" + champText + "</span>";
+      }
 
       var html = "";
-      for (var i = 0; i < list.length; i++) {
-        var item = list[i];
+      for (var c = 0; c < computed.length; c++) {
+        var item = computed[c];
         var pts = item.st.points;
+        var isLead = (pts === maxPts && pts > 0 && leaders.length === 1);
         var pct = pts <= 0 ? 0 : Math.min(100, Math.round((pts / target) * 100));
-        var money = pts * ptVal + (item.lead && pts > 0 ? champBonus : 0);
         var isNeg = pts < 0;
+        var pointsMoney = pts * ptVal;
+        var totalBonus = pointsMoney + (isLead ? champBonus : 0);
 
         html +=
-          '<div class="staff-card ' + (isNeg ? "danger-zone" : (item.lead ? "leading" : "")) + '">' +
+          '<div class="staff-card ' + (isNeg ? "danger-zone" : (isLead ? "leading" : "")) + '">' +
           '<div class="top-badges">' +
-          '<span class="rank-badge ' + (item.lead ? "rank-1" : "rank-2") + '">' +
-          (item.lead ? "&#127942; #1 IN THE LEAD" : "#2 CHALLENGER") +
+          '<span class="rank-badge ' + (isLead ? "rank-1" : "rank-other") + '">' +
+          (isLead ? "&#127942; #1 IN THE LEAD" : "STAFF SCORE") +
           "</span>" +
           '<span class="level-badge">' + getLevelTitle(pts) + "</span>" +
           "</div>" +
           '<div class="staff-top">' +
           '<div><h3 class="staff-name">' + item.name + "</h3>" +
-          '<span style="font-size:0.8rem; color:#64748b;">Target: ' + target + " pts</span></div>" +
+          '<span style="font-size:0.78rem; color:#64748b;">Points Value: ' + formatMMK(pointsMoney) + (isLead && champBonus > 0 ? " + Champ " + formatMMK(champBonus) : "") + "</span></div>" +
           '<div class="points-big"><strong class="' + (isNeg ? "pts-neg" : "pts-pos") + '">' + pts + " pts</strong>" +
           '<span class="money-tag ' + (isNeg ? "money-deduct" : "money-bonus") + '">' +
-          (isNeg ? "Salary Deduct: " + formatMMK(Math.abs(pts * ptVal)) : "Est. Bonus: +" + formatMMK(money)) +
+          (isNeg ? "Salary Deduct: " + formatMMK(Math.abs(pointsMoney)) : "Est. Bonus: " + formatMMK(totalBonus)) +
           "</span></div>" +
           "</div>" +
           '<div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
@@ -900,7 +1011,7 @@
         if (isAdmin) {
           html +=
             '<div class="quick-attend-bar">' +
-            "<span>Quick Add Customer (+2 pts)</span>" +
+            "<span>Quick Add Customer (" + fmtPts(s.ptsParcel) + ")</span>" +
             '<button type="button" class="btn-attend" onclick="quickParcel(\'' + item.id + "')\">+1 Customer</button>" +
             "</div>";
         }
@@ -925,9 +1036,9 @@
         var rows = "";
         for (var r = 0; r < filtered.length; r++) {
           var row = filtered[r];
-          var stName = row.staffId === "staff1" ? s1Name : s2Name;
+          var stName = getStaffName(row.staffId);
           var pCls = row.points >= 0 ? "badge-pos" : "badge-neg";
-          var pTxt = row.points >= 0 ? "+" + row.points : String(row.points);
+          var pTxt = fmtPts(row.points);
           var detail = row.note + (row.loss > 0 ? " [Company Loss: " + formatMMK(row.loss) + "]" : "");
           rows +=
             "<tr>" +
@@ -936,7 +1047,7 @@
             "<td>" + getLabelForType(row.type) + "</td>" +
             "<td>" + row.customer + "</td>" +
             "<td>" + detail + "</td>" +
-            '<td><span class="badge ' + pCls + '">' + pTxt + " pts</span></td>" +
+            '<td><span class="badge ' + pCls + '">' + pTxt + "</span></td>" +
             '<td class="admin-section"><button type="button" class="btn-del" onclick="deleteLog(\'' + row.id + '\')">Del</button></td>' +
             "</tr>";
         }
@@ -944,14 +1055,39 @@
       }
     }
 
+    function addStaffField(idVal, nameVal) {
+      var wrap = document.getElementById("staffInputsList");
+      var idx = wrap.children.length + 1;
+      var sid = idVal || ("s" + Date.now() + "_" + idx);
+      var sname = nameVal || ("Staff " + idx);
+
+      var row = document.createElement("div");
+      row.className = "staff-edit-row";
+      row.setAttribute("data-sid", sid);
+      row.innerHTML =
+        '<input type="text" class="staff-name-input" value="' + sname.replace(/"/g, "&quot;") + '" placeholder="Staff Name" style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px;" />' +
+        '<button type="button" class="btn-del" onclick="this.parentNode.remove()">Remove</button>';
+      wrap.appendChild(row);
+    }
+
     function openSettings() {
       if (!isAdmin) return;
-      document.getElementById("setStaff1").value = state.settings.staff1;
-      document.getElementById("setStaff2").value = state.settings.staff2;
-      document.getElementById("setPointValue").value = state.settings.pointValue;
-      document.getElementById("setChampionBonus").value = state.settings.championBonus;
-      document.getElementById("setTargetPoints").value = state.settings.targetPoints;
-      document.getElementById("setAdminPin").value = state.settings.adminPin || "1234";
+      var s = state.settings;
+      var wrap = document.getElementById("staffInputsList");
+      wrap.innerHTML = "";
+      for (var i = 0; i < s.staffList.length; i++) {
+        addStaffField(s.staffList[i].id, s.staffList[i].name);
+      }
+
+      document.getElementById("setPointValue").value = s.pointValue;
+      document.getElementById("setChampionBonus").value = s.championBonus;
+      document.getElementById("setPtsParcel").value = s.ptsParcel;
+      document.getElementById("setPtsReview").value = s.ptsReview;
+      document.getElementById("setPtsStreak").value = s.ptsStreak;
+      document.getElementById("setPtsAttend").value = s.ptsAttend;
+      document.getElementById("setPtsMistake").value = s.ptsMistake;
+      document.getElementById("setTargetPoints").value = s.targetPoints;
+      document.getElementById("setAdminPin").value = s.adminPin || "1234";
       document.getElementById("settingsModal").classList.add("open");
     }
 
@@ -960,12 +1096,35 @@
     }
 
     function saveSettings() {
-      state.settings.staff1 = document.getElementById("setStaff1").value.trim() || "Staff 1";
-      state.settings.staff2 = document.getElementById("setStaff2").value.trim() || "Staff 2";
+      var rows = document.querySelectorAll("#staffInputsList .staff-edit-row");
+      var newList = [];
+      for (var i = 0; i < rows.length; i++) {
+        var sid = rows[i].getAttribute("data-sid") || ("s" + (i + 1));
+        var inp = rows[i].querySelector(".staff-name-input");
+        var nm = inp ? inp.value.trim() : "";
+        if (nm) {
+          newList.push({ id: sid, name: nm });
+        }
+      }
+      if (newList.length === 0) {
+        newList = [{ id: "s1", name: "Staff 1" }];
+      }
+
+      var mVal = Number(document.getElementById("setPtsMistake").value);
+      if (isNaN(mVal)) mVal = -15;
+      if (mVal > 0) mVal = -Math.abs(mVal);
+
+      state.settings.staffList = newList;
       state.settings.pointValue = Number(document.getElementById("setPointValue").value) || 300;
       state.settings.championBonus = Number(document.getElementById("setChampionBonus").value) || 0;
+      state.settings.ptsParcel = Number(document.getElementById("setPtsParcel").value) || 0;
+      state.settings.ptsReview = Number(document.getElementById("setPtsReview").value) || 0;
+      state.settings.ptsStreak = Number(document.getElementById("setPtsStreak").value) || 0;
+      state.settings.ptsAttend = Number(document.getElementById("setPtsAttend").value) || 0;
+      state.settings.ptsMistake = mVal;
       state.settings.targetPoints = Number(document.getElementById("setTargetPoints").value) || 120;
       state.settings.adminPin = document.getElementById("setAdminPin").value.trim() || "1234";
+
       closeSettings();
       pushToCloud();
       renderAll();
