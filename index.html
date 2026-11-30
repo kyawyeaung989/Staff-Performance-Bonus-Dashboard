@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AD Daffodil | Staff Performance &amp; Bonus Race</title>
+  <title>AD Daffodil | Staff Performance, Impact &amp; Bonus Race</title>
   <style>
     * {
       box-sizing: border-box;
@@ -26,7 +26,7 @@
     }
 
     .header-inner {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -51,6 +51,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
     .btn-top {
@@ -67,15 +68,21 @@
       background: rgba(255, 255, 255, 0.22);
     }
 
-    /* Main Container */
+    .btn-mode-staff {
+      background: #d99b1e;
+      color: #0f233c;
+      border: none;
+      font-weight: 700;
+    }
+
+    /* Container */
     .container {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 20px auto;
       padding: 0 16px 40px;
     }
 
-    /* Leader Banner */
-    .leader-banner {
+    .banner {
       background: #fffbeb;
       border: 1px solid #fcd34d;
       border-left: 5px solid #d99b1e;
@@ -90,7 +97,7 @@
       font-size: 0.92rem;
     }
 
-    /* Race Cards Grid */
+    /* Race Grid */
     .race-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -104,7 +111,6 @@
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 3px 10px rgba(15, 35, 60, 0.05);
-      position: relative;
     }
 
     .staff-card.leading {
@@ -161,7 +167,35 @@
       color: #15803d;
     }
 
-    /* Progress Bar */
+    .quick-attend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-attend {
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-attend:hover {
+      background: #166534;
+    }
+
     .progress-wrap {
       background: #e2e8f0;
       height: 12px;
@@ -181,6 +215,7 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       text-align: center;
+      margin-bottom: 10px;
     }
 
     .metric-box {
@@ -205,7 +240,23 @@
       color: #b91c1c;
     }
 
-    /* Main Panels */
+    .loss-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: #991b1b;
+    }
+
+    .loss-box strong {
+      font-size: 0.96rem;
+    }
+
+    /* Panels */
     .panel-grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
@@ -219,6 +270,7 @@
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 3px 10px rgba(15, 35, 60, 0.04);
+      margin-bottom: 18px;
     }
 
     .card h2 {
@@ -316,11 +368,6 @@
       color: #991b1b;
     }
 
-    .badge-pend {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
     .btn-sm {
       padding: 4px 8px;
       border-radius: 5px;
@@ -328,17 +375,15 @@
       font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
-      margin-right: 4px;
-    }
-
-    .btn-approve {
-      background: #16a34a;
-      color: #ffffff;
     }
 
     .btn-del {
       background: #e2e8f0;
       color: #334155;
+    }
+
+    .admin-only.hidden-view {
+      display: none !important;
     }
 
     /* Modal */
@@ -394,30 +439,28 @@
   <header class="header">
     <div class="header-inner">
       <div>
-        <h1>AD DAFFODIL &bull; STAFF PERFORMANCE &amp; BONUS RACE</h1>
-        <p>Daily Call Marketing, Customer Review Verification &amp; Zero-Mistake Challenge</p>
+        <h1>AD DAFFODIL &bull; STAFF PERFORMANCE, IMPACT &amp; BONUS RACE</h1>
+        <p>One-Click Attendance, Instant Review &amp; Booking Points, and Mistake Loss Visibility</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn-top" onclick="openSettings()">&#9881; Settings &amp; Rates</button>
-        <button type="button" class="btn-top" onclick="exportBackup()">&#11015; Export Backup</button>
-        <button type="button" class="btn-top" onclick="resetMonth()">&#8635; New Month Reset</button>
+        <button type="button" class="btn-top btn-mode-staff" id="modeToggleBtn" onclick="toggleStaffView()">&#128065; Staff View (Show Staff)</button>
+        <button type="button" class="btn-top admin-only" onclick="openSettings()">&#9881; Settings</button>
+        <button type="button" class="btn-top admin-only" onclick="exportBackup()">&#11015; Export</button>
+        <button type="button" class="btn-top admin-only" onclick="resetMonth()">&#8635; Reset Month</button>
       </div>
     </div>
   </header>
 
   <div class="container">
-    <!-- Leader Banner -->
-    <div class="leader-banner" id="leaderBanner">
-      <span>Loading race status...</span>
-    </div>
+    <div class="banner" id="leaderBanner"></div>
 
-    <!-- Staff Comparison Cards -->
+    <!-- Staff Cards -->
     <div class="race-grid" id="raceGrid"></div>
 
-    <!-- Action Form & Pending Review Approval -->
+    <!-- Form + Mistake Impact Summary -->
     <div class="panel-grid">
-      <div class="card">
-        <h2>Log Daily Activity / Call / Mistake</h2>
+      <div class="card admin-only" id="entryCard">
+        <h2>Quick Log (Calls, Bookings, Reviews &amp; Mistakes)</h2>
         <form onsubmit="addEntry(event)">
           <div class="form-row">
             <div class="form-group">
@@ -431,37 +474,46 @@
           </div>
 
           <div class="form-group">
-            <label for="actionType">Activity Type</label>
-            <select id="actionType">
-              <option value="attendance">On-Time Attendance (+2 pts)</option>
+            <label for="actionType">Activity / Mistake Type</label>
+            <select id="actionType" onchange="toggleLossField()">
               <option value="call">Marketing / Pickup Call (+1 pt)</option>
-              <option value="booking">Call Converted to Parcel Booking (+5 pts)</option>
-              <option value="review_pending">Customer Review Requested / Submitted (Pending Admin +10 pts)</option>
+              <option value="booking">Call Converted to Booking / Pickup (+5 pts)</option>
+              <option value="review">Customer Review Received (+10 pts)</option>
               <option value="streak_bonus">7-Day Zero-Mistake Streak Bonus (+10 pts)</option>
-              <option value="mistake">Mistake: Wrong Item / Missed Parcel / Error (-15 pts &amp; Reset Streak)</option>
+              <option value="attendance">On-Time Attendance (+2 pts)</option>
+              <option value="mistake">Mistake: Wrong Item / Missed / Error (-15 pts &amp; Reset Streak)</option>
             </select>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label for="custName">Customer Name / Phone (Optional)</label>
-              <input type="text" id="custName" placeholder="e.g. Ma Su / 09-79xxxxxxx" />
+              <label for="custName">Customer / Invoice / Ref</label>
+              <input type="text" id="custName" placeholder="e.g. UKI0796 / Ma Su" />
             </div>
-            <div class="form-group">
-              <label for="noteInput">Note / Proof / Error Detail</label>
-              <input type="text" id="noteInput" placeholder="e.g. FB Review / Box #3 checked" />
+            <div class="form-group" id="lossGroup" style="display:none;">
+              <label for="lossAmount">Company Loss / Compensation (MMK)</label>
+              <input type="number" id="lossAmount" min="0" step="500" placeholder="e.g. 15000" />
+            </div>
+            <div class="form-group" id="noteGroup">
+              <label for="noteInput">Note / Detail</label>
+              <input type="text" id="noteInput" placeholder="e.g. FB Review / Pickup confirmed" />
             </div>
           </div>
 
-          <button type="submit" class="btn-submit">+ Record Activity</button>
+          <div class="form-group" id="mistakeNoteGroup" style="display:none;">
+            <label for="mistakeNoteInput">What Went Wrong &amp; Impact on Company</label>
+            <input type="text" id="mistakeNoteInput" placeholder="e.g. Put wrong item in box, had to re-ship &amp; apologize" />
+          </div>
+
+          <button type="submit" class="btn-submit">+ Save Record</button>
         </form>
       </div>
 
-      <!-- Review Verification Queue -->
+      <!-- Mistake & Financial Impact Breakdown -->
       <div class="card">
-        <h2>Customer Review Approval Queue (Admin Check)</h2>
-        <p style="margin:0 0 10px; font-size:0.82rem; color:#64748b;">
-          ဝန်ထမ်း ဖုန်းဆက်လို့ Customer Review ရပြီဆိုရင် Page/Viber မှာ စစ်ဆေးပြီး <strong>Approve</strong> နှိပ်မှ Bonus ပေါင်းပေးပါမည်။
+        <h2>Mistake Impact &amp; Cost Awareness (အမှားကြောင့် ထိခိုက်မှု)</h2>
+        <p style="margin:0 0 10px; font-size:0.83rem; color:#64748b;">
+          နမော်နမဲ့ အမှားကြောင့် လုပ်ငန်းဘက်က လျော်ကြေး/ကုန်ကျစရိတ် စိုက်ထုတ်ရမှုနှင့် ဖြစ်ပေါ်ခဲ့သည့် အခက်အခဲ မှတ်တမ်းများ။
         </p>
         <div class="table-wrap">
           <table>
@@ -469,21 +521,21 @@
               <tr>
                 <th>Date</th>
                 <th>Staff</th>
-                <th>Customer</th>
-                <th>Note / Proof</th>
-                <th>Action</th>
+                <th>Issue / Impact</th>
+                <th>Company Loss</th>
+                <th>Pts</th>
               </tr>
             </thead>
-            <tbody id="pendingTableBody"></tbody>
+            <tbody id="mistakeTableBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- Activity History Log -->
+    <!-- Full History -->
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
-        <h2 style="margin:0; border:none; padding:0;">Activity &amp; Call History Log</h2>
+        <h2 style="margin:0; border:none; padding:0;">All Activity &amp; Attendance Log</h2>
         <select id="filterStaff" onchange="renderAll()" style="padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1;">
           <option value="ALL">All Staff</option>
         </select>
@@ -495,11 +547,10 @@
               <th>Date</th>
               <th>Staff</th>
               <th>Activity</th>
-              <th>Customer</th>
-              <th>Note</th>
+              <th>Ref / Customer</th>
+              <th>Detail</th>
               <th>Points</th>
-              <th>Status</th>
-              <th></th>
+              <th class="admin-only"></th>
             </tr>
           </thead>
           <tbody id="historyTableBody"></tbody>
@@ -511,7 +562,7 @@
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
-      <h3>Dashboard &amp; Bonus Settings</h3>
+      <h3>Dashboard Settings</h3>
       <div class="form-group">
         <label for="setStaff1">Staff 1 Name</label>
         <input type="text" id="setStaff1" />
@@ -526,28 +577,29 @@
           <input type="number" id="setPointValue" min="50" step="50" />
         </div>
         <div class="form-group">
-          <label for="setChampionBonus">Monthly Champion Extra (MMK)</label>
+          <label for="setChampionBonus">Champion Extra (MMK)</label>
           <input type="number" id="setChampionBonus" min="0" step="1000" />
         </div>
       </div>
       <div class="form-group">
-        <label for="setTargetPoints">Monthly Target Points (for Progress Bar)</label>
+        <label for="setTargetPoints">Monthly Target Points</label>
         <input type="number" id="setTargetPoints" min="20" step="10" />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-del" style="padding:8px 14px;" onclick="closeSettings()">Cancel</button>
-        <button type="button" class="btn-submit" style="width:auto; padding:8px 16px;" onclick="saveSettings()">Save Settings</button>
+        <button type="button" class="btn-submit" style="width:auto; padding:8px 16px;" onclick="saveSettings()">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    var STORAGE_KEY = "ad_daffodil_staff_race_v1";
+    var STORAGE_KEY = "ad_daffodil_staff_race_v2";
+    var isStaffView = false;
 
     var defaultState = {
       settings: {
-        staff1: "Staff 1 (Ko Aung)",
-        staff2: "Staff 2 (Ko Min)",
+        staff1: "Staff 1",
+        staff2: "Staff 2",
         pointValue: 300,
         championBonus: 15000,
         targetPoints: 150
@@ -574,7 +626,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        alert("Storage full or blocked in browser.");
+        alert("Storage limit reached or blocked.");
       }
     }
 
@@ -587,11 +639,38 @@
       return d.getFullYear() + "-" + m + "-" + day;
     }
 
+    function formatMMK(num) {
+      return Number(num || 0).toLocaleString("en-US") + " Ks";
+    }
+
+    function toggleLossField() {
+      var type = document.getElementById("actionType").value;
+      var isMistake = type === "mistake";
+      document.getElementById("lossGroup").style.display = isMistake ? "block" : "none";
+      document.getElementById("mistakeNoteGroup").style.display = isMistake ? "block" : "none";
+    }
+
+    function quickAttendance(staffId) {
+      if (isStaffView) return;
+      state.logs.unshift({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+        staffId: staffId,
+        date: getTodayStr(),
+        type: "attendance",
+        customer: "-",
+        note: "Present Today (1-Click)",
+        points: 2,
+        loss: 0
+      });
+      saveState();
+      renderAll();
+    }
+
     function getPointsForType(type) {
       if (type === "attendance") return 2;
       if (type === "call") return 1;
       if (type === "booking") return 5;
-      if (type === "review_pending" || type === "review_approved") return 10;
+      if (type === "review") return 10;
       if (type === "streak_bonus") return 10;
       if (type === "mistake") return -15;
       return 0;
@@ -600,26 +679,28 @@
     function getLabelForType(type) {
       if (type === "attendance") return "On-Time Attendance";
       if (type === "call") return "Marketing / Pickup Call";
-      if (type === "booking") return "Call -> Parcel Booking";
-      if (type === "review_pending" || type === "review_approved") return "Customer Review";
-      if (type === "streak_bonus") return "7-Day Clean Streak Bonus";
-      if (type === "mistake") return "Mistake / Missed Item";
+      if (type === "booking") return "Call -> Booking / Pickup";
+      if (type === "review") return "Customer Review";
+      if (type === "streak_bonus") return "7-Day Clean Streak";
+      if (type === "mistake") return "Mistake / Error";
       return type;
-    }
-
-    function formatMMK(num) {
-      return Number(num).toLocaleString("en-US") + " Ks";
     }
 
     function addEntry(e) {
       e.preventDefault();
+      if (isStaffView) return;
       var staffId = document.getElementById("staffSelect").value;
       var dateVal = document.getElementById("dateInput").value || getTodayStr();
       var type = document.getElementById("actionType").value;
       var cust = document.getElementById("custName").value.trim();
       var note = document.getElementById("noteInput").value.trim();
+      var loss = 0;
 
-      var status = type === "review_pending" ? "Pending" : "Approved";
+      if (type === "mistake") {
+        loss = Number(document.getElementById("lossAmount").value) || 0;
+        var mNote = document.getElementById("mistakeNoteInput").value.trim();
+        if (mNote) note = mNote;
+      }
 
       state.logs.unshift({
         id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
@@ -629,28 +710,19 @@
         customer: cust || "-",
         note: note || "-",
         points: getPointsForType(type),
-        status: status
+        loss: loss
       });
 
       saveState();
       document.getElementById("custName").value = "";
       document.getElementById("noteInput").value = "";
-      renderAll();
-    }
-
-    function approveReview(id) {
-      for (var i = 0; i < state.logs.length; i++) {
-        if (state.logs[i].id === id) {
-          state.logs[i].status = "Approved";
-          state.logs[i].type = "review_approved";
-          break;
-        }
-      }
-      saveState();
+      document.getElementById("lossAmount").value = "";
+      document.getElementById("mistakeNoteInput").value = "";
       renderAll();
     }
 
     function deleteLog(id) {
+      if (isStaffView) return;
       if (!confirm("Delete this record?")) return;
       state.logs = state.logs.filter(function (item) {
         return item.id !== id;
@@ -664,9 +736,9 @@
       var calls = 0;
       var reviews = 0;
       var mistakes = 0;
+      var totalLoss = 0;
       var streak = 0;
 
-      // Sort chronologically ascending to calculate clean streak accurately
       var ordered = state.logs
         .filter(function (l) {
           return l.staffId === staffId;
@@ -676,19 +748,18 @@
 
       for (var i = 0; i < ordered.length; i++) {
         var item = ordered[i];
-        if (item.status === "Approved") {
-          points += item.points;
-        }
+        points += item.points;
         if (item.type === "call" || item.type === "booking") {
           calls += 1;
         }
-        if (item.type === "review_approved" && item.status === "Approved") {
+        if (item.type === "review") {
           reviews += 1;
         }
         if (item.type === "mistake") {
           mistakes += 1;
+          totalLoss += Number(item.loss) || 0;
           streak = 0;
-        } else if (item.status === "Approved" && item.points > 0) {
+        } else if (item.points > 0) {
           streak += 1;
         }
       }
@@ -700,8 +771,28 @@
         calls: calls,
         reviews: reviews,
         mistakes: mistakes,
+        totalLoss: totalLoss,
         streak: streak
       };
+    }
+
+    function toggleStaffView() {
+      isStaffView = !isStaffView;
+      var btn = document.getElementById("modeToggleBtn");
+      var adminEls = document.querySelectorAll(".admin-only");
+
+      if (isStaffView) {
+        btn.innerHTML = "&#128274; Back to Admin Mode";
+        for (var i = 0; i < adminEls.length; i++) {
+          adminEls[i].classList.add("hidden-view");
+        }
+      } else {
+        btn.innerHTML = "&#128065; Staff View (Show Staff)";
+        for (var j = 0; j < adminEls.length; j++) {
+          adminEls[j].classList.remove("hidden-view");
+        }
+      }
+      renderAll();
     }
 
     function renderAll() {
@@ -711,7 +802,6 @@
       var champBonus = Number(state.settings.championBonus) || 0;
       var target = Number(state.settings.targetPoints) || 150;
 
-      // Update dropdowns
       var staffSel = document.getElementById("staffSelect");
       var prevSel = staffSel.value || "staff1";
       staffSel.innerHTML =
@@ -734,13 +824,12 @@
       var s2Leading = st2.points > st1.points;
       var tied = st1.points === st2.points;
 
-      // Banner
       var banner = document.getElementById("leaderBanner");
       if (tied) {
         banner.innerHTML =
-          "<strong>Current Race Status:</strong> Tied at <strong>" +
+          "<strong>Race Status:</strong> Tied at <strong>" +
           st1.points +
-          " pts</strong> each! Monthly Champion Extra Prize: <strong>" +
+          " pts</strong> each &bull; Champion Extra: <strong>" +
           formatMMK(champBonus) +
           "</strong>";
       } else {
@@ -749,26 +838,24 @@
         banner.innerHTML =
           "<strong>Current Leader:</strong> &#127942; <strong>" +
           leaderName +
-          "</strong> is ahead by <strong>" +
+          "</strong> leads by <strong>" +
           diff +
-          " pts</strong>! &bull; Champion Extra Prize: <strong>" +
+          " pts</strong> &bull; Champion Extra: <strong>" +
           formatMMK(champBonus) +
           "</strong>";
       }
 
-      // Cards
       var cardsData = [
-        { id: "staff1", name: s1Name, stats: st1, isFirst: s1Leading || tied },
-        { id: "staff2", name: s2Name, stats: st2, isFirst: s2Leading }
+        { id: "staff1", name: s1Name, stats: st1 },
+        { id: "staff2", name: s2Name, stats: st2 }
       ];
 
       var raceHtml = "";
       for (var c = 0; c < cardsData.length; c++) {
         var cd = cardsData[c];
         var pct = Math.min(100, Math.round((cd.stats.points / target) * 100));
-        var baseMoney = cd.stats.points * ptVal;
         var hasChamp = (cd.id === "staff1" && s1Leading) || (cd.id === "staff2" && s2Leading);
-        var totalMoney = baseMoney + (hasChamp ? champBonus : 0);
+        var totalMoney = cd.stats.points * ptVal + (hasChamp ? champBonus : 0);
 
         raceHtml +=
           '<div class="staff-card ' + (hasChamp ? "leading" : "") + '">' +
@@ -780,44 +867,55 @@
           '<span style="font-size:0.8rem; color:#64748b;">1 Pt = ' + formatMMK(ptVal) + "</span></div>" +
           '<div class="points-big"><strong>' + cd.stats.points + " pts</strong>" +
           "<span>Est. Bonus: " + formatMMK(totalMoney) + "</span></div>" +
-          "</div>" +
+          "</div>";
+
+        if (!isStaffView) {
+          raceHtml +=
+            '<div class="quick-attend-bar">' +
+            "<span>Today Attendance (" + getTodayStr() + ")</span>" +
+            '<button type="button" class="btn-attend" onclick="quickAttendance(\'' + cd.id + "')\">&#10003; Present Today (+2 pts)</button>" +
+            "</div>";
+        }
+
+        raceHtml +=
           '<div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
           '<div class="metrics-row">' +
-          '<div class="metric-box"><strong>' + cd.stats.calls + "</strong><span>Calls Made</span></div>" +
+          '<div class="metric-box"><strong>' + cd.stats.calls + "</strong><span>Calls/Bookings</span></div>" +
           '<div class="metric-box"><strong>' + cd.stats.reviews + "</strong><span>Reviews</span></div>" +
           '<div class="metric-box"><strong>' + cd.stats.streak + "</strong><span>Clean Streak</span></div>" +
           '<div class="metric-box danger"><strong>' + cd.stats.mistakes + "</strong><span>Mistakes</span></div>" +
+          "</div>" +
+          '<div class="loss-box">' +
+          "<span>Company Loss from Mistakes:</span>" +
+          "<strong>" + formatMMK(cd.stats.totalLoss) + "</strong>" +
           "</div>" +
           "</div>";
       }
       document.getElementById("raceGrid").innerHTML = raceHtml;
 
-      // Pending Reviews Table
-      var pendingLogs = state.logs.filter(function (l) {
-        return l.status === "Pending";
+      // Mistake Impact Table
+      var mistakeLogs = state.logs.filter(function (l) {
+        return l.type === "mistake" && (prevFilter === "ALL" || l.staffId === prevFilter);
       });
-      var pendBody = document.getElementById("pendingTableBody");
-      if (pendingLogs.length === 0) {
-        pendBody.innerHTML =
-          '<tr><td colspan="5" style="color:#64748b; text-align:center;">No pending reviews to verify.</td></tr>';
+      var mBody = document.getElementById("mistakeTableBody");
+      if (mistakeLogs.length === 0) {
+        mBody.innerHTML =
+          '<tr><td colspan="5" style="color:#64748b; text-align:center;">No mistake impact logged yet.</td></tr>';
       } else {
-        var pHtml = "";
-        for (var p = 0; p < pendingLogs.length; p++) {
-          var pl = pendingLogs[p];
-          var stLabel = pl.staffId === "staff1" ? s1Name : s2Name;
-          pHtml +=
+        var mHtml = "";
+        for (var m = 0; m < mistakeLogs.length; m++) {
+          var ml = mistakeLogs[m];
+          var mStaff = ml.staffId === "staff1" ? s1Name : s2Name;
+          mHtml +=
             "<tr>" +
-            "<td>" + pl.date + "</td>" +
-            "<td><strong>" + stLabel + "</strong></td>" +
-            "<td>" + pl.customer + "</td>" +
-            "<td>" + pl.note + "</td>" +
-            "<td>" +
-            '<button type="button" class="btn-sm btn-approve" onclick="approveReview(\'' + pl.id + '\')">Approve (+10)</button>' +
-            '<button type="button" class="btn-sm btn-del" onclick="deleteLog(\'' + pl.id + '\')">Reject</button>' +
-            "</td>" +
+            "<td>" + ml.date + "</td>" +
+            "<td><strong>" + mStaff + "</strong></td>" +
+            "<td>" + ml.note + (ml.customer && ml.customer !== "-" ? " (" + ml.customer + ")" : "") + "</td>" +
+            '<td style="color:#b91c1c; font-weight:700;">' + formatMMK(ml.loss) + "</td>" +
+            '<td><span class="badge badge-neg">' + ml.points + " pts</span></td>" +
             "</tr>";
         }
-        pendBody.innerHTML = pHtml;
+        mBody.innerHTML = mHtml;
       }
 
       // History Table
@@ -827,7 +925,7 @@
       var histBody = document.getElementById("historyTableBody");
       if (histLogs.length === 0) {
         histBody.innerHTML =
-          '<tr><td colspan="8" style="color:#64748b; text-align:center;">No records yet. Start logging daily calls, reviews, and checks above!</td></tr>';
+          '<tr><td colspan="7" style="color:#64748b; text-align:center;">No records yet.</td></tr>';
       } else {
         var hHtml = "";
         for (var h = 0; h < histLogs.length; h++) {
@@ -835,27 +933,29 @@
           var sLabel = hl.staffId === "staff1" ? s1Name : s2Name;
           var ptClass = hl.points >= 0 ? "badge-pos" : "badge-neg";
           var ptText = hl.points >= 0 ? "+" + hl.points : String(hl.points);
-          var stBadge =
-            hl.status === "Pending"
-              ? '<span class="badge badge-pend">Pending</span>'
-              : '<span class="badge badge-pos">Active</span>';
+          var detailText = hl.note + (hl.loss > 0 ? " [Loss: " + formatMMK(hl.loss) + "]" : "");
+
           hHtml +=
             "<tr>" +
             "<td>" + hl.date + "</td>" +
             "<td><strong>" + sLabel + "</strong></td>" +
             "<td>" + getLabelForType(hl.type) + "</td>" +
             "<td>" + hl.customer + "</td>" +
-            "<td>" + hl.note + "</td>" +
-            '<td><span class="badge ' + ptClass + '">' + ptText + " pts</span></td>" +
-            "<td>" + stBadge + "</td>" +
-            '<td><button type="button" class="btn-sm btn-del" onclick="deleteLog(\'' + hl.id + '\')">Del</button></td>' +
-            "</tr>";
+            "<td>" + detailText + "</td>" +
+            '<td><span class="badge ' + ptClass + '">' + ptText + " pts</span></td>";
+
+          if (!isStaffView) {
+            hHtml +=
+              '<td><button type="button" class="btn-sm btn-del" onclick="deleteLog(\'' + hl.id + '\')">Del</button></td>';
+          }
+          hHtml += "</tr>";
         }
         histBody.innerHTML = hHtml;
       }
     }
 
     function openSettings() {
+      if (isStaffView) return;
       document.getElementById("setStaff1").value = state.settings.staff1;
       document.getElementById("setStaff2").value = state.settings.staff2;
       document.getElementById("setPointValue").value = state.settings.pointValue;
@@ -883,20 +983,21 @@
       var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
       var a = document.createElement("a");
       a.setAttribute("href", dataStr);
-      a.setAttribute("download", "ad-daffodil-staff-bonus-" + getTodayStr() + ".json");
+      a.setAttribute("download", "ad-daffodil-staff-impact-" + getTodayStr() + ".json");
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
     }
 
     function resetMonth() {
-      if (!confirm("Start a new month and clear current activity logs? (Export backup first if needed)")) return;
+      if (!confirm("Start a new month and clear current records? (Export backup first if needed)")) return;
       state.logs = [];
       saveState();
       renderAll();
     }
 
     document.getElementById("dateInput").value = getTodayStr();
+    toggleLossField();
     renderAll();
   </script>
 </body>
