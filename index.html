@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AD Daffodil | Staff Performance &amp; Salary Payout</title>
+  <title>AD Daffodil | Staff Performance &amp; Payout</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -54,6 +54,8 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
+
+    .btn-top:hover { background: rgba(255, 255, 255, 0.24); }
 
     .btn-admin-unlock {
       background: #fbbf24;
@@ -165,7 +167,7 @@
 
     .staff-name {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.28rem;
       color: #0f233c;
     }
 
@@ -460,12 +462,12 @@
 
   <header class="header">
     <div>
-      <h1>AD DAFFODIL &bull; STAFF PERFORMANCE &amp; PAYOUT</h1>
+      <h1 id="hdrTitle">AD DAFFODIL &bull; STAFF PERFORMANCE &amp; PAYOUT</h1>
       <p id="hdrSubtitle">Live Scoreboard &amp; Monthly Salary Summary (1 Pt = <span id="hdrPtRate">300</span> Ks)</p>
     </div>
     <div class="header-actions">
       <span class="sync-pill" id="syncStatus">&#9679; Live Ready</span>
-      <button type="button" class="btn-top" onclick="refreshFromCloud()">&#8635; Refresh</button>
+      <button type="button" class="btn-top" id="refreshBtn" onclick="forceRefreshNow()">&#8635; Refresh</button>
       <button type="button" class="btn-top btn-admin-unlock" id="adminBtn" onclick="toggleAdminAuth()">&#128274; Admin Login</button>
       <button type="button" class="btn-top admin-section" onclick="openSettings()">&#9881; Settings &amp; Salaries</button>
       <button type="button" class="btn-top admin-section" onclick="resetMonth()">&#128465; New Month</button>
@@ -563,7 +565,7 @@
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
-      <h3 style="margin-top:0; color:#0f233c;">Staff Salaries, Personal Links &amp; Point Rules</h3>
+      <h3 style="margin-top:0; color:#0f233c;">Staff Salaries, Champion Rule &amp; Point Rates</h3>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <label style="font-size:0.82rem; font-weight:700; color:#0f233c;">Staff List, Base Salary (MMK) &amp; Personal Link</label>
@@ -577,8 +579,19 @@
           <input type="number" id="setPointValue" min="1" step="50" />
         </div>
         <div class="form-group">
+          <label for="setTargetPoints">Target Points (Progress Bar)</label>
+          <input type="number" id="setTargetPoints" min="10" step="10" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
           <label for="setChampionBonus">Champion Extra Bonus (MMK)</label>
           <input type="number" id="setChampionBonus" min="0" step="500" />
+        </div>
+        <div class="form-group">
+          <label for="setChampionMinPts">Min Points Required for Champion</label>
+          <input type="number" id="setChampionMinPts" min="0" step="5" />
         </div>
       </div>
 
@@ -610,14 +623,9 @@
           <input type="number" id="setPtsMistake" max="0" step="1" />
         </div>
         <div class="form-group">
-          <label for="setTargetPoints">Target Points (Progress Bar)</label>
-          <input type="number" id="setTargetPoints" min="10" step="10" />
+          <label for="setAdminPin">Admin PIN</label>
+          <input type="text" id="setAdminPin" maxlength="12" />
         </div>
-      </div>
-
-      <div class="form-group">
-        <label for="setAdminPin">Admin PIN</label>
-        <input type="text" id="setAdminPin" maxlength="12" />
       </div>
 
       <div class="modal-footer">
@@ -630,7 +638,7 @@
   <script>
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
     var SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
-    var LOCAL_KEY = "ad_daffodil_office_staff_v5";
+    var LOCAL_KEY = "ad_daffodil_office_staff_v6";
     var isAdmin = false;
 
     function getQueryStaffId() {
@@ -652,6 +660,7 @@
       ],
       pointValue: 300,
       championBonus: 0,
+      championMinPts: 50,
       targetPoints: 120,
       adminPin: "1234",
       ptsParcel: 2,
@@ -689,6 +698,7 @@
         staffList: list,
         pointValue: (st.pointValue !== undefined) ? Number(st.pointValue) : 300,
         championBonus: (st.championBonus !== undefined) ? Number(st.championBonus) : 0,
+        championMinPts: (st.championMinPts !== undefined) ? Number(st.championMinPts) : 50,
         targetPoints: (st.targetPoints !== undefined) ? Number(st.targetPoints) : 120,
         adminPin: st.adminPin ? String(st.adminPin) : "1234",
         ptsParcel: (st.ptsParcel !== undefined) ? Number(st.ptsParcel) : 2,
@@ -748,15 +758,20 @@
       } catch (e) {}
     }
 
-    function refreshFromCloud() {
+    function refreshFromCloud(showLoadingState) {
       loadLocal();
       renderAll();
       if (!SCRIPT_URL || SCRIPT_URL.indexOf("http") !== 0) {
         setSyncText("&#9679; Local Mode");
         return;
       }
-      setSyncText("&#8635; Syncing...");
-      fetch(SCRIPT_URL + "?action=read&t=" + Date.now())
+      if (showLoadingState) {
+        setSyncText("&#8635; Updating...");
+      }
+      var sep = SCRIPT_URL.indexOf("?") === -1 ? "?" : "&";
+      fetch(SCRIPT_URL + sep + "action=read&_ts=" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), {
+        cache: "no-store"
+      })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (data && (data.settings || data.logs)) {
@@ -771,12 +786,23 @@
         });
     }
 
+    function forceRefreshNow() {
+      var btn = document.getElementById("refreshBtn");
+      if (btn) btn.disabled = true;
+      setSyncText("&#8635; Refreshing...");
+      refreshFromCloud(true);
+      setTimeout(function () {
+        if (btn) btn.disabled = false;
+      }, 600);
+    }
+
     function pushToCloud() {
       saveLocal();
       if (!SCRIPT_URL || SCRIPT_URL.indexOf("http") !== 0) return;
       setSyncText("&#8635; Saving...");
       fetch(SCRIPT_URL, {
         method: "POST",
+        cache: "no-store",
         body: JSON.stringify(state)
       })
         .then(function () {
@@ -937,9 +963,9 @@
       renderAll();
     }
 
-    function getLevelTitle(pts) {
+    function getLevelTitle(pts, champMinPts) {
       if (pts < 0) return "&#9888; Salary Deduct Zone";
-      if (pts >= 100) return "&#128081; Cargo Champion";
+      if (pts >= champMinPts && champMinPts > 0) return "&#128081; Champion Qualified";
       if (pts >= 40) return "&#11088; Pro Staff";
       return "&#128640; Rising Star";
     }
@@ -982,30 +1008,33 @@
       var staffList = s.staffList || [];
       var ptVal = Number(s.pointValue) || 300;
       var champBonus = Number(s.championBonus) || 0;
+      var champMinPts = Number(s.championMinPts) || 0;
       var target = Number(s.targetPoints) || 120;
 
-      document.getElementById("hdrPtRate").textContent = ptVal;
-      if (lockedStaffId) {
+      if (lockedStaffId && !isAdmin) {
         var me = getStaffObj(lockedStaffId);
-        document.getElementById("hdrSubtitle").innerHTML = "Personal View: <strong>" + me.name + "</strong> (1 Pt = " + ptVal + " Ks)";
+        document.title = me.name + " | AD Daffodil Performance";
+        document.getElementById("hdrTitle").innerHTML = "&#128075; " + me.name + " &bull; MY PERFORMANCE &amp; PAYOUT";
+        document.getElementById("hdrSubtitle").innerHTML = "Personal Live View &bull; 1 Pt = " + ptVal + " Ks";
       } else {
-        document.getElementById("hdrSubtitle").innerHTML = "Live Scoreboard &amp; Monthly Salary Summary (1 Pt = <span id=\"hdrPtRate\">" + ptVal + "</span> Ks)";
+        document.title = "AD Daffodil | Staff Performance & Payout";
+        document.getElementById("hdrTitle").innerHTML = "AD DAFFODIL &bull; STAFF PERFORMANCE &amp; PAYOUT";
+        document.getElementById("hdrSubtitle").innerHTML = "Live Scoreboard &amp; Monthly Salary Summary (1 Pt = " + ptVal + " Ks)";
       }
 
       populateActionSelect();
       renderRulesStrip();
 
-      // Staff dropdowns
       var staffSel = document.getElementById("staffSelect");
       var prevSel = staffSel.value || (staffList[0] ? staffList[0].id : "");
       var filterSel = document.getElementById("filterStaff");
-      var prevFilter = lockedStaffId ? lockedStaffId : (filterSel.value || "ALL");
+      var prevFilter = lockedStaffId && !isAdmin ? lockedStaffId : (filterSel.value || "ALL");
 
       var sOpts = "";
-      var fOpts = lockedStaffId ? "" : '<option value="ALL">All Staff</option>';
+      var fOpts = (lockedStaffId && !isAdmin) ? "" : '<option value="ALL">All Staff</option>';
       for (var k = 0; k < staffList.length; k++) {
         sOpts += '<option value="' + staffList[k].id + '">' + staffList[k].name + "</option>";
-        if (!lockedStaffId || lockedStaffId === staffList[k].id) {
+        if (!lockedStaffId || isAdmin || lockedStaffId === staffList[k].id) {
           fOpts += '<option value="' + staffList[k].id + '">' + staffList[k].name + "</option>";
         }
       }
@@ -1013,9 +1042,8 @@
       if (prevSel) staffSel.value = prevSel;
       filterSel.innerHTML = fOpts;
       filterSel.value = prevFilter;
-      filterSel.disabled = Boolean(lockedStaffId);
+      filterSel.disabled = Boolean(lockedStaffId && !isAdmin);
 
-      // Compute all staff stats for race ranking
       var computed = [];
       var maxPts = -Infinity;
       for (var i = 0; i < staffList.length; i++) {
@@ -1029,23 +1057,32 @@
         if (st.points > maxPts) maxPts = st.points;
       }
 
-      var leaders = computed.filter(function (c) { return c.st.points === maxPts && maxPts > 0; });
+      // Champion requires highest points AND meeting championMinPts
+      var topScorers = computed.filter(function (c) { return c.st.points === maxPts && maxPts > 0; });
+      var championWinner = (topScorers.length === 1 && topScorers[0].st.points >= champMinPts) ? topScorers[0] : null;
+
       var banner = document.getElementById("leaderBanner");
-      var champText = champBonus > 0 ? " &bull; Champion Extra: <strong>" + formatMMK(champBonus) + "</strong>" : "";
-      if (leaders.length === 0) {
-        banner.innerHTML = "<span><strong>Live Race:</strong> Start logging points to lead the board!</span><span>1 Pt = <strong>" + formatMMK(ptVal) + "</strong></span>";
-      } else if (leaders.length === 1) {
+      var champRuleInfo = champBonus > 0
+        ? "Champion Bonus: <strong>" + formatMMK(champBonus) + "</strong> (Min: <strong>" + champMinPts + " pts</strong>)"
+        : "1 Pt = <strong>" + formatMMK(ptVal) + "</strong>";
+
+      if (topScorers.length === 0) {
+        banner.innerHTML = "<span><strong>Live Race:</strong> No points recorded yet.</span><span>" + champRuleInfo + "</span>";
+      } else if (topScorers.length === 1) {
+        var topOne = topScorers[0];
+        var statusNote = championWinner
+          ? " &#128081; <strong>Champion Qualified!</strong>"
+          : (champMinPts > 0 ? " (Need <strong>" + champMinPts + " pts</strong> for Champion Bonus)" : "");
         banner.innerHTML =
-          "<span><strong>Current Leader:</strong> &#127942; <strong>" + leaders[0].name + "</strong> (" + leaders[0].st.points + " pts)</span>" +
-          "<span>1 Pt = <strong>" + formatMMK(ptVal) + "</strong>" + champText + "</span>";
+          "<span><strong>1st Place:</strong> &#127942; <strong>" + topOne.name + "</strong> (" + topOne.st.points + " pts)" + statusNote + "</span>" +
+          "<span>" + champRuleInfo + "</span>";
       } else {
-        var names = leaders.map(function (l) { return l.name; }).join(" &amp; ");
+        var tieNames = topScorers.map(function (l) { return l.name; }).join(" &amp; ");
         banner.innerHTML =
-          "<span><strong>Tied at #1:</strong> &#127942; <strong>" + names + "</strong> (" + maxPts + " pts)</span>" +
-          "<span>1 Pt = <strong>" + formatMMK(ptVal) + "</strong>" + champText + "</span>";
+          "<span><strong>Tied at #1:</strong> &#127942; <strong>" + tieNames + "</strong> (" + maxPts + " pts)</span>" +
+          "<span>" + champRuleInfo + "</span>";
       }
 
-      // Cards: if lockedStaffId is set (and not Admin), show ONLY that staff's card so salaries remain private
       var visibleCards = computed.filter(function (c) {
         if (!lockedStaffId || isAdmin) return true;
         return c.id === lockedStaffId;
@@ -1055,27 +1092,28 @@
       for (var c = 0; c < visibleCards.length; c++) {
         var item = visibleCards[c];
         var pts = item.st.points;
-        var isLead = (pts === maxPts && pts > 0 && leaders.length === 1);
+        var isTopOne = (topScorers.length === 1 && topScorers[0].id === item.id);
+        var isChamp = Boolean(championWinner && championWinner.id === item.id);
         var pct = pts <= 0 ? 0 : Math.min(100, Math.round((pts / target) * 100));
         var isNeg = pts < 0;
         var pointsAdjMoney = pts * ptVal;
-        var extraChamp = isLead ? champBonus : 0;
+        var extraChamp = isChamp ? champBonus : 0;
         var totalAdjMoney = pointsAdjMoney + extraChamp;
         var finalPayout = item.baseSalary + totalAdjMoney;
 
         var canSeeSalary = isAdmin || (lockedStaffId && lockedStaffId === item.id);
 
         html +=
-          '<div class="staff-card ' + (isNeg ? "danger-zone" : (isLead ? "leading" : "")) + '">' +
+          '<div class="staff-card ' + (isNeg ? "danger-zone" : (isChamp ? "leading" : "")) + '">' +
           '<div class="top-badges">' +
-          '<span class="rank-badge ' + (isLead ? "rank-1" : "rank-other") + '">' +
-          (isLead ? "&#127942; #1 IN THE LEAD" : "STAFF SCORE") +
+          '<span class="rank-badge ' + (isTopOne ? "rank-1" : "rank-other") + '">' +
+          (isChamp ? "&#128081; CHAMPION (#1)" : (isTopOne ? "&#127942; #1 IN THE LEAD" : item.name)) +
           "</span>" +
-          '<span class="level-badge">' + getLevelTitle(pts) + "</span>" +
+          '<span class="level-badge">' + getLevelTitle(pts, champMinPts) + "</span>" +
           "</div>" +
           '<div class="staff-top">' +
           '<div><h3 class="staff-name">' + item.name + "</h3>" +
-          '<span style="font-size:0.78rem; color:#64748b;">Target: ' + target + " pts</span></div>" +
+          '<span style="font-size:0.78rem; color:#64748b;">Target: ' + target + " pts &bull; Champ Min: " + champMinPts + " pts</span></div>" +
           '<div class="points-big"><strong class="' + (isNeg ? "pts-neg" : "pts-pos") + '">' + pts + " pts</strong>" +
           '<span class="badge ' + (totalAdjMoney < 0 ? "badge-neg" : "badge-pos") + '">' +
           (totalAdjMoney < 0 ? "Deduct: " + formatMMK(totalAdjMoney) : "Pts/Bonus: +" + formatMMK(totalAdjMoney)) +
@@ -1086,8 +1124,12 @@
           html +=
             '<div class="pay-box">' +
             '<div class="pay-line"><span>Base Salary:</span><strong>' + formatMMK(item.baseSalary) + "</strong></div>" +
-            '<div class="pay-line"><span>Points Adjustment (' + pts + " pts):</span><strong class=\"" + (totalAdjMoney < 0 ? "pay-minus" : "pay-plus") + '">' +
-            (totalAdjMoney >= 0 ? "+" : "") + formatMMK(totalAdjMoney) + "</strong></div>" +
+            '<div class="pay-line"><span>Points Value (' + pts + " pts):</span><strong class=\"" + (pointsAdjMoney < 0 ? "pay-minus" : "pay-plus") + '">' +
+            (pointsAdjMoney >= 0 ? "+" : "") + formatMMK(pointsAdjMoney) + "</strong></div>";
+          if (extraChamp > 0) {
+            html += '<div class="pay-line"><span>Champion Bonus:</span><strong class="pay-plus">+' + formatMMK(extraChamp) + "</strong></div>";
+          }
+          html +=
             '<div class="pay-total"><span>Est. Monthly Payout:</span><span class="pay-final">' + formatMMK(finalPayout) + "</span></div>" +
             "</div>";
         } else {
@@ -1118,7 +1160,6 @@
       }
       document.getElementById("raceGrid").innerHTML = html;
 
-      // Filter Logs
       var fDate = document.getElementById("filterDate").value;
       var fType = document.getElementById("filterType").value;
       var filtered = state.logs.filter(function (l) {
@@ -1171,7 +1212,7 @@
       div.setAttribute("data-sid", sid);
       div.innerHTML =
         '<div class="staff-edit-top">' +
-        '<input type="text" class="staff-name-input" value="' + sname.replace(/"/g, "&quot;") + '" placeholder="Staff Name" style="flex:1.2; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px;" />' +
+        '<input type="text" class="staff-name-input" value="' + sname.replace(/"/g, "&quot;") + '" placeholder="Staff Name (e.g. Aung Ko)" style="flex:1.2; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px;" />' +
         '<input type="number" class="staff-sal-input" value="' + ssal + '" step="5000" min="0" placeholder="Base Salary (MMK)" style="flex:1; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px;" />' +
         '<button type="button" class="btn-del" onclick="this.parentNode.parentNode.remove()">Remove</button>' +
         "</div>" +
@@ -1190,6 +1231,7 @@
 
       document.getElementById("setPointValue").value = s.pointValue;
       document.getElementById("setChampionBonus").value = s.championBonus;
+      document.getElementById("setChampionMinPts").value = s.championMinPts;
       document.getElementById("setPtsParcel").value = s.ptsParcel;
       document.getElementById("setPtsReview").value = s.ptsReview;
       document.getElementById("setPtsStreak").value = s.ptsStreak;
@@ -1228,6 +1270,7 @@
       state.settings.staffList = newList;
       state.settings.pointValue = Number(document.getElementById("setPointValue").value) || 300;
       state.settings.championBonus = Number(document.getElementById("setChampionBonus").value) || 0;
+      state.settings.championMinPts = Number(document.getElementById("setChampionMinPts").value) || 0;
       state.settings.ptsParcel = Number(document.getElementById("setPtsParcel").value) || 0;
       state.settings.ptsReview = Number(document.getElementById("setPtsReview").value) || 0;
       state.settings.ptsStreak = Number(document.getElementById("setPtsStreak").value) || 0;
@@ -1250,7 +1293,7 @@
     }
 
     document.getElementById("dateInput").value = getTodayStr();
-    refreshFromCloud();
+    refreshFromCloud(true);
   </script>
 </body>
 </html>
