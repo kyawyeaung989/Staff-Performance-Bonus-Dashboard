@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AD Daffodil | Office Staff Live Scoreboard</title>
+  <title>AD Daffodil | Staff Performance &amp; Salary Payout</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -28,7 +28,7 @@
 
     .header h1 {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.28rem;
       color: #fbbf24;
     }
 
@@ -95,7 +95,7 @@
 
     .rules-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 8px;
       margin-bottom: 18px;
     }
@@ -179,24 +179,41 @@
     .pts-pos { color: #0f233c; }
     .pts-neg { color: #dc2626; }
 
-    .money-tag {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
+    .pay-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
     }
 
-    .money-bonus { background: #dcfce7; color: #166534; }
-    .money-deduct { background: #fee2e2; color: #991b1b; }
+    .pay-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    .pay-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .pay-plus { color: #15803d; }
+    .pay-minus { color: #dc2626; }
+    .pay-final { color: #0f233c; }
 
     .progress-wrap {
       background: #e2e8f0;
-      height: 12px;
+      height: 11px;
       border-radius: 999px;
       overflow: hidden;
-      margin: 12px 0 14px;
+      margin: 12px 0 12px;
     }
 
     .progress-bar {
@@ -384,10 +401,24 @@
       cursor: pointer;
     }
 
-    .staff-edit-row {
+    .staff-edit-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .staff-edit-top {
       display: flex;
       gap: 6px;
       margin-bottom: 6px;
+    }
+
+    .link-preview {
+      font-size: 0.74rem;
+      color: #0369a1;
+      word-break: break-all;
     }
 
     .admin-section { display: none; }
@@ -407,7 +438,7 @@
     .modal-box {
       background: #ffffff;
       border-radius: 12px;
-      max-width: 540px;
+      max-width: 560px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -429,14 +460,14 @@
 
   <header class="header">
     <div>
-      <h1>AD DAFFODIL &bull; OFFICE STAFF LIVE SCOREBOARD</h1>
-      <p>Daily Performance, Customer Reviews &amp; Zero-Mistake Challenge (1 Pt = <span id="hdrPtRate">300</span> Ks)</p>
+      <h1>AD DAFFODIL &bull; STAFF PERFORMANCE &amp; PAYOUT</h1>
+      <p id="hdrSubtitle">Live Scoreboard &amp; Monthly Salary Summary (1 Pt = <span id="hdrPtRate">300</span> Ks)</p>
     </div>
     <div class="header-actions">
       <span class="sync-pill" id="syncStatus">&#9679; Live Ready</span>
       <button type="button" class="btn-top" onclick="refreshFromCloud()">&#8635; Refresh</button>
       <button type="button" class="btn-top btn-admin-unlock" id="adminBtn" onclick="toggleAdminAuth()">&#128274; Admin Login</button>
-      <button type="button" class="btn-top admin-section" onclick="openSettings()">&#9881; Settings</button>
+      <button type="button" class="btn-top admin-section" onclick="openSettings()">&#9881; Settings &amp; Salaries</button>
       <button type="button" class="btn-top admin-section" onclick="resetMonth()">&#128465; New Month</button>
     </div>
   </header>
@@ -532,10 +563,10 @@
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
-      <h3 style="margin-top:0; color:#0f233c;">Custom Point Rules, Rates &amp; Staff</h3>
+      <h3 style="margin-top:0; color:#0f233c;">Staff Salaries, Personal Links &amp; Point Rules</h3>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <label style="font-size:0.82rem; font-weight:700; color:#0f233c;">Staff Members (Add or Rename)</label>
+        <label style="font-size:0.82rem; font-weight:700; color:#0f233c;">Staff List, Base Salary (MMK) &amp; Personal Link</label>
         <button type="button" class="btn-add-staff" onclick="addStaffField()">+ Add Staff</button>
       </div>
       <div id="staffInputsList" style="margin-bottom:12px;"></div>
@@ -599,13 +630,25 @@
   <script>
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
     var SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
-    var LOCAL_KEY = "ad_daffodil_office_staff_v4";
+    var LOCAL_KEY = "ad_daffodil_office_staff_v5";
     var isAdmin = false;
+
+    function getQueryStaffId() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var s = params.get("staff");
+        return s ? s.trim() : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    var lockedStaffId = getQueryStaffId();
 
     var defaultSettings = {
       staffList: [
-        { id: "s1", name: "Staff 1" },
-        { id: "s2", name: "Staff 2" }
+        { id: "s1", name: "Staff 1", baseSalary: 250000 },
+        { id: "s2", name: "Staff 2", baseSalary: 250000 }
       ],
       pointValue: 300,
       championBonus: 0,
@@ -625,13 +668,23 @@
 
     function normalizeState(rawObj) {
       var st = (rawObj && rawObj.settings) ? rawObj.settings : {};
-      var list = st.staffList;
-      if (!Array.isArray(list) || list.length === 0) {
+      var rawList = st.staffList;
+      var list = [];
+      if (Array.isArray(rawList) && rawList.length > 0) {
+        for (var i = 0; i < rawList.length; i++) {
+          list.push({
+            id: rawList[i].id || ("s" + (i + 1)),
+            name: rawList[i].name || ("Staff " + (i + 1)),
+            baseSalary: Number(rawList[i].baseSalary) || 0
+          });
+        }
+      } else {
         list = [
-          { id: "s1", name: st.staff1 || "Staff 1" },
-          { id: "s2", name: st.staff2 || "Staff 2" }
+          { id: "s1", name: st.staff1 || "Staff 1", baseSalary: 250000 },
+          { id: "s2", name: st.staff2 || "Staff 2", baseSalary: 250000 }
         ];
       }
+
       var mergedSettings = {
         staffList: list,
         pointValue: (st.pointValue !== undefined) ? Number(st.pointValue) : 300,
@@ -664,12 +717,16 @@
       return { settings: mergedSettings, logs: logs };
     }
 
-    function getStaffName(staffId) {
+    function getStaffObj(staffId) {
       var list = state.settings.staffList || [];
       for (var i = 0; i < list.length; i++) {
-        if (list[i].id === staffId) return list[i].name;
+        if (list[i].id === staffId) return list[i];
       }
-      return staffId;
+      return { id: staffId, name: staffId, baseSalary: 0 };
+    }
+
+    function getStaffName(staffId) {
+      return getStaffObj(staffId).name;
     }
 
     function setSyncText(msg) {
@@ -928,6 +985,13 @@
       var target = Number(s.targetPoints) || 120;
 
       document.getElementById("hdrPtRate").textContent = ptVal;
+      if (lockedStaffId) {
+        var me = getStaffObj(lockedStaffId);
+        document.getElementById("hdrSubtitle").innerHTML = "Personal View: <strong>" + me.name + "</strong> (1 Pt = " + ptVal + " Ks)";
+      } else {
+        document.getElementById("hdrSubtitle").innerHTML = "Live Scoreboard &amp; Monthly Salary Summary (1 Pt = <span id=\"hdrPtRate\">" + ptVal + "</span> Ks)";
+      }
+
       populateActionSelect();
       renderRulesStrip();
 
@@ -935,25 +999,33 @@
       var staffSel = document.getElementById("staffSelect");
       var prevSel = staffSel.value || (staffList[0] ? staffList[0].id : "");
       var filterSel = document.getElementById("filterStaff");
-      var prevFilter = filterSel.value || "ALL";
+      var prevFilter = lockedStaffId ? lockedStaffId : (filterSel.value || "ALL");
 
       var sOpts = "";
-      var fOpts = '<option value="ALL">All Staff</option>';
+      var fOpts = lockedStaffId ? "" : '<option value="ALL">All Staff</option>';
       for (var k = 0; k < staffList.length; k++) {
         sOpts += '<option value="' + staffList[k].id + '">' + staffList[k].name + "</option>";
-        fOpts += '<option value="' + staffList[k].id + '">' + staffList[k].name + "</option>";
+        if (!lockedStaffId || lockedStaffId === staffList[k].id) {
+          fOpts += '<option value="' + staffList[k].id + '">' + staffList[k].name + "</option>";
+        }
       }
       staffSel.innerHTML = sOpts;
       if (prevSel) staffSel.value = prevSel;
       filterSel.innerHTML = fOpts;
       filterSel.value = prevFilter;
+      filterSel.disabled = Boolean(lockedStaffId);
 
-      // Compute all staff stats & find top points
+      // Compute all staff stats for race ranking
       var computed = [];
       var maxPts = -Infinity;
       for (var i = 0; i < staffList.length; i++) {
         var st = computeStats(staffList[i].id);
-        computed.push({ id: staffList[i].id, name: staffList[i].name, st: st });
+        computed.push({
+          id: staffList[i].id,
+          name: staffList[i].name,
+          baseSalary: Number(staffList[i].baseSalary) || 0,
+          st: st
+        });
         if (st.points > maxPts) maxPts = st.points;
       }
 
@@ -973,15 +1045,25 @@
           "<span>1 Pt = <strong>" + formatMMK(ptVal) + "</strong>" + champText + "</span>";
       }
 
+      // Cards: if lockedStaffId is set (and not Admin), show ONLY that staff's card so salaries remain private
+      var visibleCards = computed.filter(function (c) {
+        if (!lockedStaffId || isAdmin) return true;
+        return c.id === lockedStaffId;
+      });
+
       var html = "";
-      for (var c = 0; c < computed.length; c++) {
-        var item = computed[c];
+      for (var c = 0; c < visibleCards.length; c++) {
+        var item = visibleCards[c];
         var pts = item.st.points;
         var isLead = (pts === maxPts && pts > 0 && leaders.length === 1);
         var pct = pts <= 0 ? 0 : Math.min(100, Math.round((pts / target) * 100));
         var isNeg = pts < 0;
-        var pointsMoney = pts * ptVal;
-        var totalBonus = pointsMoney + (isLead ? champBonus : 0);
+        var pointsAdjMoney = pts * ptVal;
+        var extraChamp = isLead ? champBonus : 0;
+        var totalAdjMoney = pointsAdjMoney + extraChamp;
+        var finalPayout = item.baseSalary + totalAdjMoney;
+
+        var canSeeSalary = isAdmin || (lockedStaffId && lockedStaffId === item.id);
 
         html +=
           '<div class="staff-card ' + (isNeg ? "danger-zone" : (isLead ? "leading" : "")) + '">' +
@@ -993,12 +1075,29 @@
           "</div>" +
           '<div class="staff-top">' +
           '<div><h3 class="staff-name">' + item.name + "</h3>" +
-          '<span style="font-size:0.78rem; color:#64748b;">Points Value: ' + formatMMK(pointsMoney) + (isLead && champBonus > 0 ? " + Champ " + formatMMK(champBonus) : "") + "</span></div>" +
+          '<span style="font-size:0.78rem; color:#64748b;">Target: ' + target + " pts</span></div>" +
           '<div class="points-big"><strong class="' + (isNeg ? "pts-neg" : "pts-pos") + '">' + pts + " pts</strong>" +
-          '<span class="money-tag ' + (isNeg ? "money-deduct" : "money-bonus") + '">' +
-          (isNeg ? "Salary Deduct: " + formatMMK(Math.abs(pointsMoney)) : "Est. Bonus: " + formatMMK(totalBonus)) +
+          '<span class="badge ' + (totalAdjMoney < 0 ? "badge-neg" : "badge-pos") + '">' +
+          (totalAdjMoney < 0 ? "Deduct: " + formatMMK(totalAdjMoney) : "Pts/Bonus: +" + formatMMK(totalAdjMoney)) +
           "</span></div>" +
-          "</div>" +
+          "</div>";
+
+        if (canSeeSalary) {
+          html +=
+            '<div class="pay-box">' +
+            '<div class="pay-line"><span>Base Salary:</span><strong>' + formatMMK(item.baseSalary) + "</strong></div>" +
+            '<div class="pay-line"><span>Points Adjustment (' + pts + " pts):</span><strong class=\"" + (totalAdjMoney < 0 ? "pay-minus" : "pay-plus") + '">' +
+            (totalAdjMoney >= 0 ? "+" : "") + formatMMK(totalAdjMoney) + "</strong></div>" +
+            '<div class="pay-total"><span>Est. Monthly Payout:</span><span class="pay-final">' + formatMMK(finalPayout) + "</span></div>" +
+            "</div>";
+        } else {
+          html +=
+            '<div class="pay-box" style="color:#64748b; font-size:0.78rem;">' +
+            "Salary details are private to each staff member's personal link." +
+            "</div>";
+        }
+
+        html +=
           '<div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
           '<div class="metrics-row">' +
           '<div class="metric-box"><strong>' + item.st.parcels + "</strong><span>Customers</span></div>" +
@@ -1055,19 +1154,29 @@
       }
     }
 
-    function addStaffField(idVal, nameVal) {
+    function buildPersonalUrl(sid) {
+      var base = window.location.origin + window.location.pathname;
+      return base + "?staff=" + encodeURIComponent(sid);
+    }
+
+    function addStaffField(idVal, nameVal, salVal) {
       var wrap = document.getElementById("staffInputsList");
       var idx = wrap.children.length + 1;
       var sid = idVal || ("s" + Date.now() + "_" + idx);
       var sname = nameVal || ("Staff " + idx);
+      var ssal = (salVal !== undefined) ? Number(salVal) : 250000;
 
-      var row = document.createElement("div");
-      row.className = "staff-edit-row";
-      row.setAttribute("data-sid", sid);
-      row.innerHTML =
-        '<input type="text" class="staff-name-input" value="' + sname.replace(/"/g, "&quot;") + '" placeholder="Staff Name" style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px;" />' +
-        '<button type="button" class="btn-del" onclick="this.parentNode.remove()">Remove</button>';
-      wrap.appendChild(row);
+      var div = document.createElement("div");
+      div.className = "staff-edit-card";
+      div.setAttribute("data-sid", sid);
+      div.innerHTML =
+        '<div class="staff-edit-top">' +
+        '<input type="text" class="staff-name-input" value="' + sname.replace(/"/g, "&quot;") + '" placeholder="Staff Name" style="flex:1.2; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px;" />' +
+        '<input type="number" class="staff-sal-input" value="' + ssal + '" step="5000" min="0" placeholder="Base Salary (MMK)" style="flex:1; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px;" />' +
+        '<button type="button" class="btn-del" onclick="this.parentNode.parentNode.remove()">Remove</button>' +
+        "</div>" +
+        '<div class="link-preview">Personal Link: ' + buildPersonalUrl(sid) + "</div>";
+      wrap.appendChild(div);
     }
 
     function openSettings() {
@@ -1076,7 +1185,7 @@
       var wrap = document.getElementById("staffInputsList");
       wrap.innerHTML = "";
       for (var i = 0; i < s.staffList.length; i++) {
-        addStaffField(s.staffList[i].id, s.staffList[i].name);
+        addStaffField(s.staffList[i].id, s.staffList[i].name, s.staffList[i].baseSalary);
       }
 
       document.getElementById("setPointValue").value = s.pointValue;
@@ -1096,18 +1205,20 @@
     }
 
     function saveSettings() {
-      var rows = document.querySelectorAll("#staffInputsList .staff-edit-row");
+      var cards = document.querySelectorAll("#staffInputsList .staff-edit-card");
       var newList = [];
-      for (var i = 0; i < rows.length; i++) {
-        var sid = rows[i].getAttribute("data-sid") || ("s" + (i + 1));
-        var inp = rows[i].querySelector(".staff-name-input");
-        var nm = inp ? inp.value.trim() : "";
+      for (var i = 0; i < cards.length; i++) {
+        var sid = cards[i].getAttribute("data-sid") || ("s" + (i + 1));
+        var nmInp = cards[i].querySelector(".staff-name-input");
+        var salInp = cards[i].querySelector(".staff-sal-input");
+        var nm = nmInp ? nmInp.value.trim() : "";
+        var sal = salInp ? (Number(salInp.value) || 0) : 0;
         if (nm) {
-          newList.push({ id: sid, name: nm });
+          newList.push({ id: sid, name: nm, baseSalary: sal });
         }
       }
       if (newList.length === 0) {
-        newList = [{ id: "s1", name: "Staff 1" }];
+        newList = [{ id: "s1", name: "Staff 1", baseSalary: 250000 }];
       }
 
       var mVal = Number(document.getElementById("setPtsMistake").value);
